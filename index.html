@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f7f7f2">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="FOOD STOCK">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<title>FOOD STOCK | 食品ストック管理</title>
+<style>
+:root{--bg:#f7f7f2;--card:#fff;--ink:#242820;--muted:#74796f;--line:#e7e9df;--green:#52734b;--greenbg:#edf3e9;--red:#b74338;--redbg:#faece9;--amber:#986b27;--amberbg:#fff4df}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+header{padding:18px 18px 12px;max-width:760px;margin:auto}header small{color:var(--muted);letter-spacing:.13em;font-weight:700}h1{font-size:25px;margin:5px 0 2px}header p{margin:0;color:var(--muted);font-size:13px}
+main{max-width:760px;margin:auto;padding:0 14px 24px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:8px 0 15px}.stat,.panel,.item{background:var(--card);border:1px solid var(--line);border-radius:16px}.stat{padding:12px}.stat span{display:block;color:var(--muted);font-size:11px}.stat strong{font-size:22px}.panel{padding:14px;margin:12px 0}.panel h2{font-size:16px;margin:0 0 10px}.muted{color:var(--muted);font-size:12px}.chips{display:flex;gap:7px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}.chip{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:8px 12px;white-space:nowrap;font-size:12px}.chip.active{background:var(--greenbg);border-color:#b8cdb2;color:#355b30;font-weight:700}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.btn{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:11px;padding:10px 12px;font-size:13px}.btn.primary{background:var(--green);border-color:var(--green);color:#fff}.btn.danger{color:var(--red)}.item{padding:12px;margin:9px 0}.itemtop{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.itemname{font-weight:700;font-size:15px}.meta{font-size:11px;color:var(--muted);margin-top:4px}.stockrow{display:flex;align-items:center;gap:8px;margin-top:11px}.stockrow strong{min-width:72px;text-align:center;font-size:14px}.step{width:36px;height:34px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:18px}.need{font-size:11px;color:var(--muted);margin-left:auto}.low{color:var(--red);font-weight:700}.ok{color:var(--green);font-weight:700}.badge{font-size:10px;padding:4px 7px;border-radius:999px;background:var(--greenbg);color:var(--green);white-space:nowrap}.badge.low{background:var(--redbg);color:var(--red)}label{display:block;font-size:12px;color:var(--muted);margin:9px 0 4px}input,select{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:white;color:var(--ink);font-size:14px}input[type=checkbox]{width:auto;transform:scale(1.15);margin-right:7px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:9px}.mealgrid{display:grid;grid-template-columns:64px repeat(3,1fr);gap:6px;align-items:center;font-size:12px}.mealgrid>div{padding:6px 2px}.mealhead{font-weight:700;text-align:center;color:var(--muted)}.mealcell{text-align:center;background:#f8f9f5;border-radius:9px;padding:9px 2px!important}.mealcell input{display:block;margin:0 auto 5px}.hidden{display:none!important}.empty{text-align:center;color:var(--muted);padding:28px 10px;font-size:13px}.bottom{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:center;gap:5px;padding:8px 8px calc(8px + env(safe-area-inset-bottom));z-index:5}.tab{flex:1;max-width:180px;border:0;background:transparent;color:var(--muted);padding:8px 3px;border-radius:10px;font-size:12px}.tab.active{background:var(--greenbg);color:var(--green);font-weight:700}.sectiontitle{display:flex;justify-content:space-between;align-items:center}.smallbtn{font-size:11px;padding:6px 9px}.exp{font-size:11px;color:var(--amber);margin-top:6px}
+</style>
+</head>
+<body>
+<header><small>YOUR PANTRY COMPANION</small><h1>FOOD STOCK</h1><p>一人暮らしの食品ストック管理</p></header>
+<main>
+<section id="homeView">
+ <div class="stats">
+  <div class="stat"><span>登録食品</span><strong id="totalCount">0</strong></div>
+  <div class="stat"><span>不足・買い足し</span><strong id="lowCount">0</strong></div>
+  <div class="stat"><span>自炊予定（週）</span><strong id="mealCount">17</strong></div>
+ </div>
+ <div class="panel"><div class="sectiontitle"><h2>買い物リスト</h2><button class="btn smallbtn" onclick="showView('shopping')">一覧を見る</button></div><div id="shoppingPreview" class="muted">読み込み中…</div></div>
+ <div class="panel"><h2>カテゴリーから見る</h2><div id="homeCats" class="chips"></div></div>
+ <div class="panel"><h2>保存場所から見る</h2><div class="toolbar"><button class="btn" onclick="setStorageFilter('冷蔵庫')">冷蔵庫</button><button class="btn" onclick="setStorageFilter('食品棚')">食品棚</button><button class="btn" onclick="setStorageFilter('すべて')">すべて</button></div><p class="muted">食品の保存場所ごとに在庫を確認できます。</p></div>
+ <div class="toolbar"><button class="btn primary" onclick="showView('list')">在庫一覧へ</button><button class="btn" onclick="showView('settings')">自炊頻度を設定</button></div>
+</section>
+<section id="listView" class="hidden">
+ <div class="stats"><div class="stat"><span>表示中</span><strong id="shownCount">0</strong></div><div class="stat"><span>不足</span><strong id="shownLow">0</strong></div><div class="stat"><span>週の自炊回数</span><strong id="shownMeals">17</strong></div></div>
+ <div class="chips" id="categoryFilters"></div><div class="chips" id="storageFilters"></div>
+ <div class="toolbar"><button class="btn primary" onclick="openAdd()">＋ 食品を追加</button><button class="btn" onclick="showView('shopping')">買い物リスト</button></div>
+ <div id="items"></div>
+</section>
+<section id="shoppingView" class="hidden"><div class="sectiontitle"><h2>買い物リスト</h2><button class="btn smallbtn" onclick="render()">更新</button></div><p class="muted">目標在庫に足りない食品です。購入したら在庫数を増やしてください。</p><div id="shoppingList"></div></section>
+<section id="menuView" class="hidden">
+ <div class="sectiontitle"><h2>在庫からメニュー提案</h2><button class="btn smallbtn" onclick="renderMenus()">再提案</button></div>
+ <p class="muted">現在庫がある食品を優先して、簡単なお弁当・夕食メニューを提案します。レシピリンクからウェブで作り方を確認できます。</p>
+ <div class="panel"><h2>お弁当向け</h2><p class="muted">作り置きや短時間で用意しやすいメニュー</p><div id="lunchIdeas"></div></div>
+ <div class="panel"><h2>夕食向け</h2><p class="muted">主菜と野菜を組み合わせやすいメニュー</p><div id="dinnerIdeas"></div></div>
+ <p class="muted">※提案は登録食品名と在庫数をもとにした目安です。調味料・副材料は別途必要な場合があります。リンク先のレシピで材料と分量をご確認ください。</p>
+</section>
+<section id="settingsView" class="hidden">
+ <div class="panel"><h2>自炊する食事を設定</h2><p class="muted">チェックした食事を自炊として数えます。初期設定は平日3食・休日は朝食のみです。</p>
+ <div class="mealgrid" id="mealGrid"></div>
+ <p class="muted" style="margin-top:10px">週の自炊回数：<strong id="weeklyMeals">17回</strong>。食品ごとの目標在庫量は、この回数に応じて自動調整します。</p>
+ </div>
+ <div class="panel"><h2>食品ストックの考え方</h2><p class="muted">各食品の「基準量」は、週17食を自炊する一人暮らしを想定した目安です。実際の食べる量や買い物頻度に合わせて、食品ごとに基準量を変更できます。生鮮食品は買いすぎず、少量をこまめに補充する運用がおすすめです。</p></div>
+ <div class="panel"><h2>データのバックアップ</h2><div class="toolbar"><button class="btn" onclick="exportData()">バックアップを書き出す</button><button class="btn" onclick="document.getElementById('importFile').click()">バックアップを復元</button><input id="importFile" type="file" accept="application/json" class="hidden" onchange="importData(event)"></div><p class="muted">在庫データはこのiPhone内に保存されます。定期的なバックアップをおすすめします。</p></div>
+</section>
+<section id="addView" class="hidden">
+ <div class="sectiontitle"><h2 id="formTitle">食品を追加</h2><button class="btn smallbtn" onclick="showView('list')">戻る</button></div>
+ <input type="hidden" id="editId">
+ <label>食品名</label><input id="fName" placeholder="例：玉ねぎ">
+ <div class="grid2"><div><label>カテゴリー</label><select id="fCat"></select></div><div><label>保存場所</label><select id="fStorage"><option>冷蔵庫</option><option>食品棚</option></select></div></div>
+ <div class="grid2"><div><label>現在庫</label><input id="fQty" type="number" min="0" step="0.1" value="0"></div><div><label>単位</label><input id="fUnit" placeholder="個、g、袋、食分"></div></div>
+ <div class="grid2"><div><label>基準量（週17食のとき）</label><input id="fBase" type="number" min="0" step="0.1" value="1"></div><div><label>目安期限（任意）</label><input id="fExpiry" type="date"></div></div>
+ <p class="muted">基準量は自炊頻度に合わせて自動調整されます。目標在庫は週の自炊回数に応じて計算します。</p>
+ <div class="toolbar"><button class="btn primary" onclick="saveFood()">保存する</button><button class="btn danger" id="deleteBtn" onclick="deleteFood()">削除</button></div>
+</section>
+</main>
+<nav class="bottom"><button class="tab active" id="tabHome" onclick="showView('home')">ホーム</button><button class="tab" id="tabList" onclick="showView('list')">在庫一覧</button><button class="tab" id="tabShop" onclick="showView('shopping')">買い物</button><button class="tab" id="tabMenu" onclick="showView('menu')">メニュー</button><button class="tab" id="tabSettings" onclick="showView('settings')">設定</button></nav>
+<script>
+"use strict";
+const KEY="food-stock-v1";
+const CATS=["野菜","肉","魚","卵・乳製品","加工食品","冷凍食品","乾物・調味料","米・麺・パン","その他"];
+const DAYS=["月","火","水","木","金","土","日"], MEALS=["朝","昼","夜"];
+const DEFAULT_MEALS=DAYS.map((d,i)=>[true,i<5,i<5]);
+const seed=[
+["米","米・麺・パン","食品棚",5,"kg",5],["パスタ","米・麺・パン","食品棚",1,"袋",2],["食パン","米・麺・パン","冷蔵庫",0,"斤",1],
+["卵","卵・乳製品","冷蔵庫",6,"個",10],["牛乳","卵・乳製品","冷蔵庫",1,"本",2],["ヨーグルト","卵・乳製品","冷蔵庫",1,"個",3],
+["玉ねぎ","野菜","食品棚",2,"個",4],["にんじん","野菜","冷蔵庫",2,"本",3],["キャベツ","野菜","冷蔵庫",0.5,"玉",1],["葉物野菜","野菜","冷蔵庫",1,"袋",2],["きのこ","野菜","冷蔵庫",1,"パック",2],["トマト","野菜","冷蔵庫",2,"個",3],
+["鶏肉","肉","冷蔵庫",300,"g",700],["豚肉","肉","冷蔵庫",300,"g",500],["ひき肉","肉","冷蔵庫",200,"g",300],
+["魚切り身","魚","冷蔵庫",2,"切",3],["ツナ缶","魚","食品棚",2,"缶",3],
+["豆腐","加工食品","冷蔵庫",1,"丁",3],["納豆","加工食品","冷蔵庫",3,"パック",5],["ハム・ソーセージ","加工食品","冷蔵庫",1,"袋",2],
+["冷凍野菜","冷凍食品","冷蔵庫",1,"袋",2],["冷凍うどん","冷凍食品","冷蔵庫",2,"食",4],
+["味噌","乾物・調味料","冷蔵庫",1,"パック",1],["醤油","乾物・調味料","食品棚",1,"本",1],["油","乾物・調味料","食品棚",1,"本",1],["塩・砂糖","乾物・調味料","食品棚",1,"セット",1],
+["乾燥わかめ","乾物・調味料","食品棚",1,"袋",1],["カレールー","加工食品","食品棚",1,"箱",1],["レトルト食品","加工食品","食品棚",2,"食",3]
+];
+let data=loadData(), view="home", catFilter="すべて", storageFilter="すべて";
+function loadData(){try{let x=JSON.parse(localStorage.getItem(KEY));if(x&&Array.isArray(x.items))return x}catch(e){}return {items:seed.map((a,i)=>({id:"f"+i,name:a[0],cat:a[1],storage:a[2],qty:a[3],unit:a[4],base:a[5],expiry:""})),meals:DEFAULT_MEALS.map(a=>a.slice())}}
+function save(){localStorage.setItem(KEY,JSON.stringify(data));render()}
+function mealTotal(){return data.meals.reduce((s,d)=>s+d.filter(Boolean).length,0)}
+function target(x){return Math.max(0,Math.ceil((Number(x.base)||0)*mealTotal()/17*10)/10)}
+function shortage(x){return Math.max(0,target(x)-Number(x.qty||0))}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function showView(v){view=v;["home","list","shopping","menu","settings","add"].forEach(k=>document.getElementById(k+"View").classList.toggle("hidden",k!==v));["Home","List","Shop","Menu","Settings"].forEach((k,i)=>document.getElementById("tab"+k).classList.toggle("active",["home","list","shopping","menu","settings"][i]===v));render()}
+function setStorageFilter(s){storageFilter=s;catFilter="すべて";showView("list")}
+function setCatFilter(c){catFilter=c;render()}
+function setStorage(s){storageFilter=s;render()}
+function render(){
+ document.getElementById("totalCount").textContent=data.items.length;
+ document.getElementById("lowCount").textContent=data.items.filter(x=>shortage(x)>0).length;
+ document.getElementById("mealCount").textContent=mealTotal();
+ document.getElementById("shownMeals").textContent=mealTotal();
+ document.getElementById("shownCount").textContent=data.items.filter(x=>(catFilter==="すべて"||x.cat===catFilter)&&(storageFilter==="すべて"||x.storage===storageFilter)).length;
+ document.getElementById("shownLow").textContent=data.items.filter(x=>shortage(x)>0&&(catFilter==="すべて"||x.cat===catFilter)&&(storageFilter==="すべて"||x.storage===storageFilter)).length;
+ document.getElementById("homeCats").innerHTML=["すべて",...CATS].map(c=>`<button type="button" class="chip" onclick="setCatFilter('${c}');showView('list')">${c}</button>`).join("");
+ document.getElementById("categoryFilters").innerHTML=["すべて",...CATS].map(c=>`<button type="button" class="chip ${catFilter===c?'active':''}" onclick="setCatFilter('${c}')">${c}</button>`).join("");
+ document.getElementById("storageFilters").innerHTML=["すべて","冷蔵庫","食品棚"].map(s=>`<button type="button" class="chip ${storageFilter===s?'active':''}" onclick="setStorage('${s}')">${s}</button>`).join("");
+ const shown=data.items.filter(x=>(catFilter==="すべて"||x.cat===catFilter)&&(storageFilter==="すべて"||x.storage===storageFilter));
+ document.getElementById("items").innerHTML=shown.length?shown.map(x=>`<article class="item"><div class="itemtop"><div><div class="itemname">${esc(x.name)}</div><div class="meta">${esc(x.cat)} ・ ${esc(x.storage)} ・ 目標 ${target(x)} ${esc(x.unit)}</div>${x.expiry?`<div class="exp">目安期限：${esc(x.expiry)}</div>`:""}</div><span class="badge ${shortage(x)>0?'low':''}">${shortage(x)>0?'不足':'足りています'}</span></div><div class="stockrow"><button type="button" class="step" onclick="changeQty('${x.id}',-1)">−</button><strong>${x.qty} ${esc(x.unit)}</strong><button type="button" class="step" onclick="changeQty('${x.id}',1)">＋</button><span class="need ${shortage(x)>0?'low':'ok'}">${shortage(x)>0?`あと ${shortage(x)} ${esc(x.unit)}`:'OK'}</span><button type="button" class="btn smallbtn" onclick="editFood('${x.id}')">編集</button></div></article>`).join(""):'<div class="empty">該当する食品がありません</div>';
+ const low=data.items.filter(x=>shortage(x)>0);
+ document.getElementById("shoppingPreview").textContent=low.length?low.slice(0,5).map(x=>`${x.name}（あと${shortage(x)}${x.unit}）`).join("、")+(low.length>5?` ほか${low.length-5}品`:""):"今のところ買い足しが必要な食品はありません。";
+ document.getElementById("shoppingList").innerHTML=low.length?low.map(x=>`<div class="item"><div class="itemname">${esc(x.name)}</div><div class="meta">${esc(x.storage)} ・ 現在 ${x.qty}${esc(x.unit)} ／ 目標 ${target(x)}${esc(x.unit)}</div><div class="low" style="font-size:13px;margin-top:6px">買い足し目安：${shortage(x)} ${esc(x.unit)}</div><div class="toolbar"><button class="btn" onclick="changeQty('${x.id}',${shortage(x)})">必要量を補充した</button></div></div>`).join(""):'<div class="empty">買い物リストは空です。</div>';
+ renderMeals();
+ if(view==="menu")renderMenus();
+}
+function changeQty(id,delta){let x=data.items.find(a=>a.id===id);if(!x)return;x.qty=Math.max(0,Math.round((Number(x.qty)+delta)*10)/10);save()}
+function openAdd(){document.getElementById("formTitle").textContent="食品を追加";document.getElementById("editId").value="";["fName","fUnit","fExpiry"].forEach(id=>document.getElementById(id).value="");document.getElementById("fQty").value=0;document.getElementById("fBase").value=1;document.getElementById("fCat").value="野菜";document.getElementById("fStorage").value="冷蔵庫";document.getElementById("deleteBtn").classList.add("hidden");showView("add")}
+function editFood(id){let x=data.items.find(a=>a.id===id);if(!x)return;document.getElementById("formTitle").textContent="食品を編集";document.getElementById("editId").value=id;document.getElementById("fName").value=x.name;document.getElementById("fCat").value=x.cat;document.getElementById("fStorage").value=x.storage;document.getElementById("fQty").value=x.qty;document.getElementById("fUnit").value=x.unit;document.getElementById("fBase").value=x.base;document.getElementById("fExpiry").value=x.expiry||"";document.getElementById("deleteBtn").classList.remove("hidden");showView("add")}
+function saveFood(){let name=document.getElementById("fName").value.trim(),unit=document.getElementById("fUnit").value.trim();if(!name||!unit){alert("食品名と単位を入力してください");return}let id=document.getElementById("editId").value;let obj={id:id||"f"+Date.now(),name,cat:document.getElementById("fCat").value,storage:document.getElementById("fStorage").value,qty:Math.max(0,Number(document.getElementById("fQty").value)||0),unit,base:Math.max(0,Number(document.getElementById("fBase").value)||0),expiry:document.getElementById("fExpiry").value};if(id){let i=data.items.findIndex(x=>x.id===id);if(i>=0)data.items[i]=obj}else data.items.push(obj);save();showView("list")}
+function deleteFood(){let id=document.getElementById("editId").value;if(id&&confirm("この食品を削除しますか？")){data.items=data.items.filter(x=>x.id!==id);save();showView("list")}}
+const MENU_RECIPES = {
+ lunch: [
+  {name:"鶏肉と野菜の照り焼き弁当",keys:["鶏肉","玉ねぎ","にんじん","キャベツ"],query:"鶏肉 野菜 照り焼き お弁当 簡単"},
+  {name:"豚肉と玉ねぎの生姜焼き弁当",keys:["豚肉","玉ねぎ","キャベツ"],query:"豚こま 玉ねぎ 生姜焼き お弁当 簡単"},
+  {name:"卵焼きとツナの簡単弁当",keys:["卵","ツナ缶","米"],query:"卵焼き ツナ お弁当 簡単"},
+  {name:"そぼろ丼弁当",keys:["ひき肉","卵","米"],query:"ひき肉 卵 そぼろ丼 お弁当 簡単"},
+  {name:"鮭の塩焼きと野菜のお弁当",keys:["魚切り身","葉物野菜","米"],query:"鮭 塩焼き 野菜 お弁当 簡単"},
+  {name:"ウインナーと野菜の炒め弁当",keys:["ハム・ソーセージ","キャベツ","にんじん","卵"],query:"ウインナー 野菜 炒め お弁当 簡単"}
+ ],
+ dinner: [
+  {name:"鶏肉ときのこの炒め物",keys:["鶏肉","きのこ","玉ねぎ"],query:"鶏肉 きのこ 炒め 簡単 夕食"},
+  {name:"豚肉とキャベツの味噌炒め",keys:["豚肉","キャベツ","味噌"],query:"豚肉 キャベツ 味噌炒め 簡単"},
+  {name:"鮭と野菜のホイル焼き",keys:["魚切り身","きのこ","玉ねぎ"],query:"鮭 きのこ 野菜 ホイル焼き 簡単"},
+  {name:"豆腐とひき肉の麻婆風",keys:["豆腐","ひき肉","玉ねぎ"],query:"豆腐 ひき肉 麻婆豆腐 簡単"},
+  {name:"ツナと野菜の和風パスタ",keys:["パスタ","ツナ缶","葉物野菜"],query:"ツナ 野菜 和風パスタ 簡単"},
+  {name:"具だくさんオムレツ",keys:["卵","玉ねぎ","きのこ","ハム・ソーセージ"],query:"具だくさん オムレツ 簡単 夕食"},
+  {name:"納豆・卵・野菜の簡単丼",keys:["納豆","卵","米","葉物野菜"],query:"納豆 卵 野菜 丼 簡単"}
+ ]
+};
+function recipeScore(recipe){
+ const matched=recipe.keys.filter(k=>data.items.some(x=>x.name.includes(k)&&Number(x.qty)>0));
+ return {matched,score:matched.length};
+}
+function renderRecipeGroup(kind,targetId){
+ const recipes=MENU_RECIPES[kind].map(r=>({...r,...recipeScore(r)})).sort((a,b)=>b.score-a.score);
+ document.getElementById(targetId).innerHTML=recipes.slice(0,3).map((r,i)=>{
+  const have=r.matched.length?r.matched.join("・"):"登録在庫との一致なし";
+  const url="https://www.google.com/search?q="+encodeURIComponent(r.query+" レシピ");
+  return `<article class="item"><div class="itemtop"><div><div class="itemname">${i+1}. ${esc(r.name)}</div><div class="meta">在庫にある食材：${esc(have)}</div></div><span class="badge ${r.score===0?'low':''}">${r.score>0?`在庫 ${r.score}品活用`:'食材を確認'}</span></div><div class="toolbar"><a class="btn primary" href="${url}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;display:inline-block">レシピを検索して見る ↗</a></div></article>`;
+ }).join("");
+}
+function renderMenus(){renderRecipeGroup("lunch","lunchIdeas");renderRecipeGroup("dinner","dinnerIdeas")}
+function renderMeals(){let g=document.getElementById("mealGrid");g.innerHTML='<div></div>'+MEALS.map(m=>`<div class="mealhead">${m}食</div>`).join("")+DAYS.map((d,i)=>`<div>${d}曜日</div>`+MEALS.map((m,j)=>`<div class="mealcell"><input aria-label="${d}曜${m}食" type="checkbox" ${data.meals[i][j]?'checked':''} onchange="toggleMeal(${i},${j},this.checked)"><span>${data.meals[i][j]?'自炊':'外食等'}</span></div>`).join("")).join("");document.getElementById("weeklyMeals").textContent=mealTotal()+"回"}
+function toggleMeal(i,j,v){data.meals[i][j]=v;save()}
+function exportData(){let blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="food-stock-backup.json";a.click();URL.revokeObjectURL(url)}
+function importData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!Array.isArray(d.items)||!Array.isArray(d.meals))throw Error();if(confirm("現在の食品データをバックアップ内容で置き換えますか？")){data=d;save();alert("復元しました")}}catch(err){alert("バックアップファイルを読み込めませんでした")}};r.readAsText(f);e.target.value=""}
+document.getElementById("fCat").innerHTML=CATS.map(c=>`<option>${c}</option>`).join("");
+render();showView("home");
+</script>
+</body></html>
